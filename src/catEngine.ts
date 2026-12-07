@@ -2470,6 +2470,7 @@ export class KuroCatEngine {
     this.directRafPrevMs = 0;
     this.pacingTier = 'action';
     this.rafId = requestAnimationFrame(this.renderFrame);
+    catAudio.prewarmTailYowlWhenIdle();
   }
 
   public stop(): void {

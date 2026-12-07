@@ -2538,6 +2538,11 @@ export class KuroCatEngine3D {
       this.dizzyStars.push(star);
     }
 
+    // Prepare the two tiny ground-pound impact textures before the first visible strike.
+    for (const kind of ['bang', 'dust'] as const) {
+      this.renderer.initTexture(getFxTexture(kind));
+    }
+
     // 12) Sculpted 3D Churu Squeeze-Tube Cat Treat ("喂猫条") — lazily built on first startTreatMode()
     // so idle startup never allocates 512x512 pouch / 128x128 puree / crimp textures or shaders!
     this.treatGroup.visible = false;
@@ -3834,6 +3839,7 @@ export class KuroCatEngine3D {
     this.isIdlePacing = false;
     this.deepSleepFrozen = false;
     this.rafId = requestAnimationFrame(this.renderFrame);
+    catAudio.prewarmTailYowlWhenIdle();
   }
 
   private cancelInactiveNaiwaDispose(): void {
@@ -5582,7 +5588,7 @@ export class KuroCatEngine3D {
       return;
     }
     this.triggerCrossDemo();
-    this.groundPoundStartAt = this.elapsed;
+    this.groundPoundStartAt = performance.now() / 1000;
     this.groundPoundNextSlam = 0;
     this.groundPoundPose = sampleGroundPound(0);
     catAudio.prewarmTailYowl();
@@ -5998,10 +6004,10 @@ export class KuroCatEngine3D {
     );
     if (this.tailPokeTimes.length >= 3) {
       this.tailPokeTimes = [];
-      this.tailYowlStartAt = this.elapsed;
+      this.tailYowlStartAt = performance.now() / 1000;
       this.sPitch.kick(-0.65);
       catAudio.playTailFlick(true, () => {
-        this.tailYowlStartAt = this.elapsed;
+        this.tailYowlStartAt = performance.now() / 1000;
         this.wakeRendering();
       });
       this.triggerCrossDemo();
@@ -7699,7 +7705,7 @@ export class KuroCatEngine3D {
     catAudio.playSoftLand();
     if (slamIndex === 0) {
       catAudio.playTailFlick(true, () => {
-        this.tailYowlStartAt = this.elapsed;
+        this.tailYowlStartAt = performance.now() / 1000;
         this.wakeRendering();
       });
     }
@@ -7907,7 +7913,8 @@ export class KuroCatEngine3D {
     }
 
     // "老吴撼地掌" choreography: shared timing drives both paws, body hop, sound and impact FX.
-    const groundPoundElapsed = t - this.groundPoundStartAt;
+    // Wall-clock timing keeps the recorded voice, mouth and paw contacts aligned even below 20 FPS.
+    const groundPoundElapsed = performance.now() / 1000 - this.groundPoundStartAt;
     const groundPoundRunning =
       !this.asleep && !this.privacyMode && !scruffWanted && !this.treatActive && !this.film && !this.externalRenderHook;
     this.groundPoundPose = groundPoundRunning
@@ -7930,7 +7937,7 @@ export class KuroCatEngine3D {
     if (this.tailGlanceAmt < 0.004 && !tailGlanceNow) this.tailGlanceAmt = 0;
     const tailYowlSample =
       !this.privacyMode && !scruffWanted && !boopActive && !dizzyActive
-        ? sampleTailYowlMouth(t - this.tailYowlStartAt)
+        ? sampleTailYowlMouth(performance.now() / 1000 - this.tailYowlStartAt)
         : { open: 0, width: 1 };
     this.tailYowlAmt += (tailYowlSample.open - this.tailYowlAmt) * approach(38, dt);
     if (this.tailYowlAmt < 0.004 && tailYowlSample.open <= 0) this.tailYowlAmt = 0;
