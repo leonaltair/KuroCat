@@ -1231,6 +1231,12 @@ class CatAudio {
     startNow();
   }
 
+  /** Decode the shared "老吴~" recording before a choreographed action needs sample-accurate playback. */
+  public prewarmTailYowl(): void {
+    const ctx = this.getReadyContext();
+    if (ctx) this.prewarmTailPokeYowlBuffer(ctx);
+  }
+
   /**
    * Grumpy "老吴~" cat yowl when tail is poked (escalated = true), falling back to a quick
    * synthesized flick chirp if audio decoding is unavailable or non-escalated.

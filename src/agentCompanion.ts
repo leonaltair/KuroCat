@@ -7,6 +7,7 @@ export type AgentActionKind =
   | 'pet'
   | 'wag'
   | 'angry'
+  | 'ground_pound'
   | 'boop'
   | 'chin'
   | 'dizzy'
@@ -38,6 +39,7 @@ export interface AgentCompanionTarget {
   onKeyUp(vk: number): void;
   triggerCuriousDemo(duration?: number): void;
   triggerCrossDemo(): void;
+  triggerGroundPoundDemo?(): void;
   triggerSleepDemo(): void;
   triggerHappyDemo?(duration?: number): void;
   triggerBoopDemo?(): void;
@@ -429,6 +431,9 @@ export class AgentCompanionController {
         break;
       case 'angry':
         target.triggerCrossDemo();
+        break;
+      case 'ground_pound':
+        target.triggerGroundPoundDemo?.();
         break;
       case 'boop':
         target.triggerBoopDemo?.();
